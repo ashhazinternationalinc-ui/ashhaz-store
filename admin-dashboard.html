@@ -117,8 +117,8 @@ async function uploadProductImage(file){
 
 function editProduct(p) {
   const f = $("productForm");
+  f.elements.namedItem("id").value = p.id;
   productImageFile.value = "";
-
   if (p.image_url) {
     productImagePreview.src = p.image_url;
     productImagePreview.classList.remove("hidden");
