@@ -111,7 +111,44 @@ async function uploadProductImage(file){
  if(!r.ok||!d.image_url)throw Error(d.error||"Photo upload failed.");
  return d.image_url;
 }
-function editProduct(p){const f=$("productForm");productImageFile.value="";if(p.image_url){productImagePreview.src=p.image_url;productImagePreview.classList.remove("hidden")}else{productImagePreview.classList.add("hidden");productImagePreview.removeAttribute("src")}for(const k of ["id","name","sku","price","stock","category","hsn_code","weight_gram","image_url","description"])f.elements[k].value=p[k]??"";f.elements.active.checked=Number(p.active)!==0;$("productEditorTitle").textContent="Edit Product #"+p.id;$("productEditor").classList.remove("hidden");$("productEditor").scrollIntoView({behavior:"smooth"})}
+
+function editProduct(p) {
+  const form = $("productForm");
+  const editor = $("productEditor");
+  const photo = $("productImageFile");
+  const preview = $("productImagePreview");
+
+  if (!p || !form || !editor) {
+    say("Product editor not found.", true);
+    return;
+  }
+
+  if (photo) photo.value = "";
+
+  if (preview) {
+    preview.classList.add("hidden");
+    preview.removeAttribute("src");
+  }
+
+  const fields = [
+    "name", "sku", "price", "stock",
+    "category", "hsn_code", "weight_gram",
+    "image_url", "description"
+  ];
+
+  fields.forEach(key => {
+    const field = form.elements.namedItem(key);
+    if (field) field.value = p[key] ?? "";
+  });
+
+  const active = form.elements.namedItem("active");
+  if (active) active.checked = Number(p.active) !== 0;
+
+  $("productEditorTitle").textContent = "Edit Product #" + p.id;
+  editor.classList.remove("hidden");
+  editor.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function resetProduct(){const f=$("productForm");f.reset();productImagePreview.classList.add("hidden");productImagePreview.removeAttribute("src");f.elements.id.value="";f.elements.active.checked=true;$("productEditorTitle").textContent="Add Product";$("productEditor").classList.add("hidden")}
 async function hideProduct(p){if(!confirm("Hide '"+p.name+"' from the public store? Past orders remain."))return;try{await api("/api/products?id="+encodeURIComponent(p.id),{method:"DELETE"});say("Product hidden.");await loadProducts()}catch(e){say(e.message,true)}}
 $("productForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,p=Object.fromEntries(new FormData(f).entries());p.id=p.id?Number(p.id):undefined;p.price=Number(p.price);p.stock=Number(p.stock);p.active=f.elements.active.checked?1:0;try{const photo=productImageFile.files?.[0];if(photo){$("saveProduct").disabled=true;say("Uploading product photo…");p.image_url=await uploadProductImage(photo)}delete p.product_image_file;await api("/api/products",{method:p.id?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});say(p.id?"Product updated.":"Product added.");resetProduct();await loadProducts()}catch(err){say(err.message,true)}finally{$("saveProduct").disabled=false}});
