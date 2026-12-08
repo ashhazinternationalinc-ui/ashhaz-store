@@ -1,6 +1,60 @@
 
 import { isAdmin, json, readJson } from "../_lib/auth.js";
 
+async function sendToShipkia(env, order, items) {
+  const body = {
+    delivery_full_name: order.customer_name,
+    delivery_phone: String(order.mobile || "").replace(/\D/g, ""),
+    delivery_alternate_phone: "",
+    delivery_address: order.address,
+    delivery_landmark: "",
+    delivery_postal_code: order.pincode || "",
+    delivery_city: order.city || "",
+    delivery_state: order.state || "",
+    payment_method: "cod",
+    prepaid_amount: 0,
+    shipping_charges: 0,
+    product_details: items.map(item => ({
+      product_name: item.product.name,
+      unit_price: Number(item.product.price),
+      quantity: item.qty,
+      hsn_code: "",
+      weight: 500
+    })),
+    length: 20,
+    breadth: 15,
+    height: 10,
+    dead_weight: 500,
+    notes: "Website order #" + order.order_number
+  };
+
+  const response = await fetch(env.SHIPKIA_WEBHOOK_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-webhook-key": env.SHIPKIA_WEBHOOK_KEY
+    },
+    body: JSON.stringify(body)
+  });
+
+  const raw = await response.text();
+  const data = JSON.parse(raw);
+  const result = data.body || data;
+
+  if (!response.ok || result.success !== true) {
+    throw new Error(result.message || "ShipKia failed");
+  }
+
+  const shipkiaId = result.result?.id;
+  if (!shipkiaId) throw new Error("ShipKia order ID missing");
+
+  await env.DB.prepare(
+    "UPDATE orders SET shipkia_order_id=?, courier_status='Order Created' WHERE id=?"
+  ).bind(String(shipkiaId), order.id).run();
+
+  return shipkiaId;
+}
+
 const ORDER_STATUSES = new Set([
   "New", "Processing", "Shipped", "Delivered",
   "Cancelled", "Returned", "Pending Payment"
