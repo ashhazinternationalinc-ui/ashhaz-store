@@ -66,7 +66,10 @@ input,select,textarea{border:1px solid #d6d2c9;border-radius:6px;padding:10px;ba
   <input name="weight_gram" type="number" min="0" placeholder="Enter weight in grams">
 </div>
 <div class="field full"><label>Product photo - upload directly from your computer</label><input name="product_image_file" id="productImageFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div class="field full"><label>Image URL (optional — filled automatically after upload)</label><input name="image_url" type="url" placeholder="Upload a photo above or paste an existing image URL"></div>
+<img id="productImagePreview"
+     class="hidden"
+     alt="Product Preview"
+     style="max-width:140px;max-height:140px;margin:8px 0;object-fit:contain;"><div class="field full"><label>Image URL (optional — filled automatically after upload)</label><input name="image_url" type="url" placeholder="Upload a photo above or paste an existing image URL"></div>
 <div class="field full"><label>Description</label><textarea name="description" rows="3"></textarea></div>
 <div class="field full"><label><input type="checkbox" name="active" checked style="width:auto"> Product active / visible in store</label></div>
 <div class="full"><button type="submit" id="saveProduct">Save Product</button> <button type="button" class="secondary" id="cancelProduct">Cancel</button></div>
