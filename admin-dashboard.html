@@ -113,21 +113,15 @@ async function uploadProductImage(file){
 }
 
 function editProduct(p) {
-  const form = $("productForm");
-  const editor = $("productEditor");
-  const photo = $("productImageFile");
-  const preview = $("productImagePreview");
+  const f = $("productForm");
+  productImageFile.value = "";
 
-  if (!p || !form || !editor) {
-    say("Product editor not found.", true);
-    return;
-  }
-
-  if (photo) photo.value = "";
-
-  if (preview) {
-    preview.classList.add("hidden");
-    preview.removeAttribute("src");
+  if (p.image_url) {
+    productImagePreview.src = p.image_url;
+    productImagePreview.classList.remove("hidden");
+  } else {
+    productImagePreview.classList.add("hidden");
+    productImagePreview.removeAttribute("src");
   }
 
   const fields = [
@@ -137,17 +131,21 @@ function editProduct(p) {
   ];
 
   fields.forEach(key => {
-    const field = form.elements.namedItem(key);
+    const field = f.elements.namedItem(key);
     if (field) field.value = p[key] ?? "";
   });
 
-  const active = form.elements.namedItem("active");
+  const active = f.elements.namedItem("active");
   if (active) active.checked = Number(p.active) !== 0;
 
   $("productEditorTitle").textContent = "Edit Product #" + p.id;
-  editor.classList.remove("hidden");
-  editor.scrollIntoView({ behavior: "smooth", block: "start" });
+  $("productEditor").classList.remove("hidden");
+  $("productEditor").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 }
+
 
 function resetProduct(){const f=$("productForm");f.reset();productImagePreview.classList.add("hidden");productImagePreview.removeAttribute("src");f.elements.id.value="";f.elements.active.checked=true;$("productEditorTitle").textContent="Add Product";$("productEditor").classList.add("hidden")}
 async function hideProduct(p){if(!confirm("Hide '"+p.name+"' from the public store? Past orders remain."))return;try{await api("/api/products?id="+encodeURIComponent(p.id),{method:"DELETE"});say("Product hidden.");await loadProducts()}catch(e){say(e.message,true)}}
