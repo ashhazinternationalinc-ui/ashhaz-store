@@ -107,3 +107,11 @@ if(action==="create_order") {
     result
   });
 }
+    return json({ error: "Unsupported ShipKia action." }, 400);
+  } catch (e) {
+    return json({
+      error: e.message || "ShipKia request failed."
+    }, 502);
+  }
+}
+
